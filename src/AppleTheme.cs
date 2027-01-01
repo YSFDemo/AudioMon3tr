@@ -655,7 +655,20 @@ namespace AudioMon3tr
 
         // ---------------- 现代化 OwnerDraw ListView（macOS 表格规范） ----------------
 
+        [DllImport("user32.dll", CharSet = CharSet.Auto)]
+        private static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
+
+        private const int LVM_SETEXTENDEDLISTVIEWSTYLE = 0x1036;
+        private const int LVS_EX_DOUBLEBUFFER = 0x00010000;
+
         private static readonly HashSet<ListView> _hookedListViews = new HashSet<ListView>();
+
+        private static void EnableListViewDoubleBuffer(ListView lv)
+        {
+            if (lv == null || lv.IsDisposed || !lv.IsHandleCreated) return;
+            try { SendMessage(lv.Handle, LVM_SETEXTENDEDLISTVIEWSTYLE, (IntPtr)LVS_EX_DOUBLEBUFFER, (IntPtr)LVS_EX_DOUBLEBUFFER); }
+            catch { }
+        }
 
         private static void StyleListView(ListView lv)
         {
@@ -667,22 +680,15 @@ namespace AudioMon3tr
             lv.FullRowSelect = true;
             lv.OwnerDraw = true;
 
-            // 启用双缓冲防闪烁
-            try
-            {
-                var prop = typeof(Control).GetProperty("DoubleBuffered",
-                    System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-                if (prop != null) prop.SetValue(lv, true, null);
-            }
-            catch { }
-
             if (_hookedListViews.Add(lv))
             {
+                lv.HandleCreated += (s, e) => EnableListViewDoubleBuffer((ListView)s);
                 lv.DrawColumnHeader += LvDrawColumnHeader;
                 lv.DrawItem += LvDrawItem;
                 lv.DrawSubItem += LvDrawSubItem;
                 lv.Disposed += (s, e) => _hookedListViews.Remove(lv);
             }
+            EnableListViewDoubleBuffer(lv);
             lv.Invalidate();
         }
 
@@ -702,6 +708,9 @@ namespace AudioMon3tr
         private static void LvDrawItem(object sender, DrawListViewItemEventArgs e)
         {
             var lv = (ListView)sender;
+            // Details 视图下完全交由 LvDrawSubItem 按列绘制，避免鼠标悬停/hot-track 只触发 DrawItem 时把整行擦空
+            if (lv.View == View.Details) return;
+
             var g = e.Graphics;
             bool selected = e.Item.Selected;
             var bounds = e.Bounds;
@@ -728,6 +737,29 @@ namespace AudioMon3tr
             bool selected = e.Item.Selected;
             var bounds = e.Bounds;
             string text = e.SubItem.Text ?? "";
+
+            using (var bg = new SolidBrush(Surface))
+                g.FillRectangle(bg, bounds);
+
+            if (selected)
+            {
+                int leftInset = e.ColumnIndex == 0 ? 4 : 0;
+                int rightInset = e.ColumnIndex == lv.Columns.Count - 1 ? 4 : 0;
+                var selRect = new Rectangle(
+                    bounds.X + leftInset,
+                    bounds.Y + 2,
+                    Math.Max(1, bounds.Width - leftInset - rightInset),
+                    Math.Max(4, bounds.Height - 4));
+                using (var sb = new SolidBrush(AccentSoft))
+                    g.FillRectangle(sb, selRect);
+            }
+            else
+            {
+                int leftInset = e.ColumnIndex == 0 ? 8 : 0;
+                int rightInset = e.ColumnIndex == lv.Columns.Count - 1 ? 8 : 0;
+                using (var pen = new Pen(BorderSoft))
+                    g.DrawLine(pen, bounds.Left + leftInset, bounds.Bottom - 1, bounds.Right - rightInset, bounds.Bottom - 1);
+            }
 
             int leftPad = 10;
 
