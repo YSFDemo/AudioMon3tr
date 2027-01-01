@@ -1,0 +1,3 @@
+LIBRARY fxdsp_vst
+EXPORTS
+  VSTPluginMain

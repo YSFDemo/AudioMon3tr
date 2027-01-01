@@ -1,0 +1,40 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+
+    <!--
+        Complete theme required by the extracted widget.
+
+        Merge this dictionary into Application.Resources once (WidgetHost/WidgetTheme
+        can do it automatically):
+            pack://application:,,,/FFEmbed;component/Themes/WidgetTheme.xaml
+
+        Contents:
+          * WPF-UI theme + control styles  -> ui:Button / ui:MenuItem / UiContextMenu look
+          * WidgetLocalization.xaml        -> OpenMediaPlayerText / TrayIconLeftClickOption1
+          * WidgetConverters.xaml          -> BoolToVisibleCollapsedConverter
+          * FFWidget.AccentBrush           -> replaces MicaWPF.Brushes.SystemAccentColorTertiary
+
+        Theme="Unknown" makes WPF-UI follow the current Windows light/dark theme, matching
+        the original FluentFlyout App.xaml.
+    -->
+    <ResourceDictionary.MergedDictionaries>
+        <ui:ThemesDictionary Theme="Unknown" />
+        <ui:ControlsDictionary />
+        <ResourceDictionary Source="pack://application:,,,/FFEmbed;component/Themes/WidgetLocalization.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/FFEmbed;component/Themes/WidgetConverters.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <!--
+        Default accent brush (Windows 11 default accent light-2 #4CC2FF).
+        The visualizer and the placeholder music note read either this resource or
+        WidgetSettings.AccentColor; the host can override this key at runtime, e.g.
+            Application.Current.Resources["FFWidget.AccentBrush"] = new SolidColorBrush(hostColor);
+    -->
+    <SolidColorBrush x:Key="FFWidget.AccentBrush" Color="#FF4CC2FF" />
+
+    <!-- Same overrides the original app applied to WPF-UI's navigation view backgrounds. -->
+    <SolidColorBrush x:Key="NavigationViewContentBackground" Color="Transparent" />
+    <SolidColorBrush x:Key="NavigationViewContentGridBorderBrush" Color="Transparent" />
+
+</ResourceDictionary>

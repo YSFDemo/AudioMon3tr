@@ -1,0 +1,15 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:converters="clr-namespace:FluentFlyoutWPF.Classes.Converters">
+
+    <!--
+        The widget/visualizer XAML uses these two keys with StaticResource.
+        They are the same converter class + keys the original App.xaml defined, so the
+        extracted XAML keeps its original markup unchanged.
+    -->
+    <converters:BoolToVisibleCollapsedConverter x:Key="BoolToVisibleCollapsedConverter" />
+    <converters:BoolToVisibleCollapsedConverter x:Key="BoolToCollapsedVisibleConverter"
+                                               TrueValue="Collapsed"
+                                               FalseValue="Visible" />
+
+</ResourceDictionary>

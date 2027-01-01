@@ -1,0 +1,14 @@
+    if ((++p->hkLogTicks % 400) == 0) {
+        FILE* lf = fopen("C:\\Program Files\\EqualizerAPO\\VSTPlugins\\fxdsp-vst.log", "a");
+        if (lf) {
+            double n = (double)(p->hkLogFrames * 2);
+            double rmsIn = n > 0 ? sqrt(p->hkSumIn / n) : 0;
+            double rmsOut = n > 0 ? sqrt(p->hkSumOut / n) : 0;
+            fprintf(lf, "[fxdsp] blocks=%lld frames=%lld rmsIn=%.1f rmsOut=%.1f gain=%.2fdB fx=%.2f/%.2f/%.2f/%.2f/%.2f\n",
+                    p->hkLogBlocks, p->hkLogFrames, rmsIn, rmsOut,
+                    20 * log10((rmsOut + 1e-9) / (rmsIn + 1e-9)),
+                    p->fx[0], p->fx[1], p->fx[2], p->fx[3], p->fx[4]);
+            fclose(lf);
+        }
+        p->hkSumIn = p->hkSumOut = 0; p->hkLogFrames = 0;
+    }

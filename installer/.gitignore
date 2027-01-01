@@ -1,0 +1,10 @@
+build/
+launcher.exe
+launcher_dbg.exe
+launcher_dbg.cpp
+setup_dbg.exe
+HotkeysPro-Setup.exe
+Setup/out/
+Setup/bin/
+Setup/obj/
+Setup/payload.zip

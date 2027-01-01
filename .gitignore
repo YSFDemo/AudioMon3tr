@@ -1,0 +1,36 @@
+﻿# Build artifacts
+bin/
+obj/
+src/bin/
+src/obj/
+ffembed/bin/
+ffembed/obj/
+build/
+*.pdb
+*.user
+
+# NuGet offline config
+src/NuGet.config
+
+# Runtime & logs
+*.log
+*.log.old
+release/
+samples/
+
+# IDE / OS
+.vs/
+Thumbs.db
+desktop.ini
+
+# Third-party snapshots & binaries
+fluentflyoutcode/
+fxsoundcode/
+vendor/
+*.exe
+*.dll
+
+# Installer outputs & certs
+installer/out/
+installer/certs/
+tools/apo_backup.json

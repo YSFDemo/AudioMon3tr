@@ -1,0 +1,13 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:System="clr-namespace:System;assembly=mscorlib">
+
+    <!--
+        Minimal subset of FluentFlyout's Resources/Localization/Dictionary-en-US.xaml:
+        only the two strings referenced by TaskbarWidgetControl.xaml.
+        If the embedder needs localized text, merge its own dictionary after this one.
+    -->
+    <System:String x:Key="OpenMediaPlayerText">Open media player</System:String>
+    <System:String x:Key="TrayIconLeftClickOption1">Open Settings</System:String>
+
+</ResourceDictionary>
